@@ -1,458 +1,240 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#050505">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#212121">
 <title>ShadowGPT</title>
 <style>
-:root{color-scheme:dark;--bg:#050505;--panel:#101010;--card:#171717;--line:#2a2a2a;--text:#f5f5f5;--muted:#999}
+:root{color-scheme:dark;--bg:#212121;--panel:#171717;--panel2:#2a2a2a;--border:#383838;--text:#ececec;--muted:#a1a1aa;--hover:#303030;--accent:#fff}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,Arial;height:100dvh;overflow:hidden}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow:hidden}
 button,textarea,input{font:inherit}
-button{cursor:pointer;color:inherit}
-.app{height:100dvh;max-width:1400px;margin:auto;display:flex;position:relative}
-.sidebar{width:270px;background:#0d0d0d;border-right:1px solid var(--line);padding:14px;display:flex;flex-direction:column;z-index:5}
-.brand{font-size:21px;font-weight:850;padding:10px 5px 22px}
-.brand span{color:#aaa}
-.btn,.sideitem{background:#181818;color:#eee;border:1px solid #303030;border-radius:12px;padding:10px 12px}
-.btn:hover,.sideitem:hover{background:#242424;border-color:#777}
-.newchat{width:100%;text-align:left;margin-bottom:14px}
-.label{font-size:11px;color:#777;letter-spacing:1.2px;margin:18px 5px 8px}
-#search{width:100%;padding:10px;background:#171717;color:white;border:1px solid #333;border-radius:10px;outline:none}
-#history{overflow:auto;max-height:40vh}
-.historyrow{display:flex;gap:5px;margin:5px 0}
-.historyrow button:first-child{flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bottom{margin-top:auto;border-top:1px solid var(--line);padding-top:12px;color:#888;font-size:12px;line-height:1.6}
-.main{flex:1;min-width:0;display:flex;flex-direction:column}
-.top{height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 15px;border-bottom:1px solid var(--line)}
-.topgroup{display:flex;gap:9px;align-items:center}
-.badge{font-size:10px;color:#ccc;border:1px solid #444;border-radius:20px;padding:4px 8px}
-.chat{flex:1;overflow:auto;padding:24px 16px}
-.welcome{max-width:690px;text-align:center;margin:9vh auto 0}
-.logo{font-size:36px;width:68px;height:68px;margin:0 auto 18px;border:1px solid #555;border-radius:22px;display:grid;place-items:center;background:#111;box-shadow:0 0 30px #fff1}
-.welcome h1{font-size:clamp(25px,5vw,36px);margin:0 0 8px}
-.muted{color:var(--muted)}
-.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:28px;text-align:left}
-.idea{background:#111;border:1px solid #292929;color:#eee;border-radius:14px;padding:15px;min-height:76px;text-align:left}
-.messages{max-width:800px;margin:auto;display:flex;flex-direction:column;gap:22px}
-.msg{display:flex;gap:12px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
-.avatar{width:32px;height:32px;flex:0 0 32px;border:1px solid #444;background:#191919;border-radius:11px;display:grid;place-items:center}
-.body{min-width:0;max-width:calc(100% - 44px)}
-.body img{display:block;max-width:min(100%,500px);max-height:500px;object-fit:contain;border-radius:13px;border:1px solid #333;margin-top:10px}
-.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
-.actions button{font-size:12px}
-.composerarea{padding:12px 14px 16px;background:linear-gradient(transparent,#050505 15%)}
-.composer{max-width:800px;margin:auto;border:1px solid #383838;background:#151515;border-radius:19px;padding:10px;box-shadow:0 10px 35px #0008}
-textarea{width:100%;min-height:36px;max-height:140px;resize:none;border:0;outline:0;background:transparent;color:white;padding:7px}
-.tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
-.send{margin-left:auto;background:#eee;color:#111;border:0;border-radius:11px;padding:9px 15px;font-weight:bold}
-.hint{text-align:center;font-size:10px;color:#666;margin-top:8px}
-#preview{display:none;color:#ccc;font-size:12px;padding:5px;overflow-wrap:anywhere}
-a.download{display:inline-block;margin-top:8px;color:#ddd}
-.overlay{display:none}
-@media(max-width:700px){
-.sidebar{position:absolute;inset:0 auto 0 0;transform:translateX(-105%);width:285px;transition:.2s;box-shadow:20px 0 50px #0009}
-.sidebar.open{transform:translateX(0)}
-.overlay.show{display:block;position:absolute;inset:0;background:#0009;z-index:4}
-.chat{padding:18px 12px}
-.cards{grid-template-columns:1fr}
-.badge{display:none}
-.top{padding:0 10px}
-.composerarea{padding:8px}
+button{color:inherit;cursor:pointer}
+.app{height:100dvh;display:flex;width:100%}
+.sidebar{width:260px;flex:0 0 260px;background:#171717;display:flex;flex-direction:column;padding:12px;transition:margin .22s,width .22s;z-index:10}
+.sidebar.closed{margin-left:-260px}
+.side-top{display:flex;align-items:center;justify-content:space-between;padding:4px 2px 18px}
+.brand{display:flex;align-items:center;gap:9px;font-size:18px;font-weight:750;letter-spacing:-.4px}
+.brand-mark{width:30px;height:30px;border:1px solid #555;border-radius:10px;display:grid;place-items:center;background:#242424}
+.icon-btn{width:36px;height:36px;border:0;background:transparent;border-radius:10px;display:grid;place-items:center;color:#ddd;font-size:18px}
+.icon-btn:hover,.side-btn:hover{background:var(--hover)}
+.side-btn{width:100%;display:flex;align-items:center;gap:11px;text-align:left;border:1px solid #3c3c3c;background:transparent;border-radius:11px;padding:10px 12px;margin-bottom:8px;font-size:14px}
+.side-label{font-size:11px;color:#888;padding:18px 8px 8px;text-transform:uppercase;letter-spacing:1px}
+#history{overflow:auto;min-height:0}
+.history-row{display:flex;align-items:center;gap:3px;margin:2px 0}
+.history-open{flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:0;background:transparent;border-radius:8px;padding:9px 10px;font-size:13px;color:#ddd}
+.history-open:hover{background:#292929}
+.history-del{border:0;background:transparent;color:#888;border-radius:7px;padding:5px 8px}
+.history-del:hover{background:#383838;color:white}
+.side-bottom{margin-top:auto;border-top:1px solid #333;padding:13px 5px 4px;color:#888;font-size:11px;line-height:1.7}
+.main{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
+.topbar{height:58px;flex:0 0 58px;display:flex;align-items:center;gap:12px;padding:0 18px;border-bottom:1px solid #303030;background:rgba(33,33,33,.96)}
+.top-title{font-size:15px;font-weight:650}
+.model-pill{font-size:11px;color:#aaa;border:1px solid #444;padding:3px 8px;border-radius:20px}
+.top-spacer{flex:1}
+.chat-scroll{flex:1;overflow-y:auto;scroll-behavior:smooth;padding:30px 18px 190px}
+.welcome{max-width:760px;margin:13vh auto 0;text-align:center}
+.welcome-logo{width:58px;height:58px;border-radius:19px;background:#292929;border:1px solid #555;display:grid;place-items:center;font-size:30px;margin:0 auto 22px}
+.welcome h1{font-size:clamp(25px,4vw,34px);font-weight:650;letter-spacing:-1px;margin:0 0 9px}
+.welcome p{color:#aaa;margin:0}
+.suggestions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:35px auto 0;max-width:620px;text-align:left}
+.suggestion{border:1px solid #444;background:#252525;border-radius:14px;padding:14px 15px;min-height:74px;text-align:left}
+.suggestion:hover{background:#303030}
+.suggestion strong{display:block;font-size:13px;font-weight:600;margin-bottom:3px}
+.suggestion span{color:#999;font-size:12px}
+.messages{max-width:790px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+.message{display:flex;gap:14px;align-items:flex-start}
+.message.user{justify-content:flex-end}
+.message .avatar{width:30px;height:30px;flex:0 0 30px;border-radius:50%;display:grid;place-items:center;background:#333;border:1px solid #555;font-size:14px}
+.message.user .avatar{order:2;background:#555}
+.message .content{max-width:calc(100% - 45px);min-width:0;overflow-wrap:anywhere;white-space:pre-wrap}
+.message.user .content{background:#303030;border-radius:19px;padding:11px 16px;max-width:min(78%,600px)}
+.message.assistant .content{padding:2px 0;line-height:1.75}
+.message img{max-width:100%;max-height:480px;display:block;border-radius:14px;border:1px solid #444;margin-top:12px}
+.msg-actions{display:flex;gap:8px;margin-top:10px}
+.small-btn{background:transparent;border:1px solid #444;border-radius:8px;padding:5px 9px;font-size:12px;color:#bbb}
+.small-btn:hover{background:#303030;color:#fff}
+.composer-wrap{position:absolute;bottom:0;left:0;right:0;padding:24px 18px 14px;background:linear-gradient(transparent,#212121 23%)}
+.composer-inner{max-width:790px;margin:0 auto}
+.file-preview{display:none;font-size:12px;color:#bbb;padding:0 8px 8px;overflow-wrap:anywhere}
+.composer{background:#2f2f2f;border:1px solid #555;border-radius:25px;padding:10px 12px 9px;box-shadow:0 8px 30px #0003}
+#input{display:block;width:100%;resize:none;max-height:160px;min-height:34px;border:0;outline:0;background:transparent;color:#fff;padding:5px 7px;line-height:1.5}
+#input::placeholder{color:#aaa}
+.composer-tools{display:flex;align-items:center;gap:5px;padding-top:5px}
+.tool-btn{border:0;background:transparent;color:#c7c7c7;border-radius:10px;padding:7px 9px;font-size:13px}
+.tool-btn:hover{background:#444}
+.send-btn{margin-left:auto;width:36px;height:36px;border:0;border-radius:50%;background:#eee;color:#171717;font-size:18px;font-weight:700}
+.send-btn:disabled{opacity:.45;cursor:default}
+.disclaimer{text-align:center;color:#888;font-size:10px;margin-top:9px}
+.mobile-only{display:none}
+@media(max-width:720px){
+.sidebar{position:absolute;top:0;bottom:0;left:0;width:275px;box-shadow:15px 0 45px #0008}
+.sidebar.closed{margin-left:-275px}
+.mobile-only{display:grid}
+.topbar{padding:0 10px}
+.chat-scroll{padding:22px 13px 175px}
+.welcome{margin-top:10vh}
+.suggestions{grid-template-columns:1fr;margin-top:25px}
+.composer-wrap{padding:16px 9px 10px}
+.message{gap:9px}
+.message.user .content{max-width:85%}
+.model-pill{display:none}
 }
 </style>
 </head>
 <body>
 <div class="app">
 <aside class="sidebar" id="sidebar">
-<div class="brand">◈ Shadow<span>GPT</span></div>
-<button class="btn newchat" id="new">＋ Cuộc trò chuyện mới</button>
-<div class="label">LỊCH SỬ</div>
-<input id="search" placeholder="Tìm cuộc trò chuyện...">
-<div id="history"></div>
-<div class="label">CÔNG CỤ</div>
-<button class="sideitem" id="help">❔ Trợ giúp</button>
-<button class="sideitem" id="export">⇩ Xuất cuộc trò chuyện</button>
-<div class="bottom">
-ShadowGPT<br>
-Người tạo dự án & phát hành: Tín Trọng<br>
-Hỗ trợ lập trình: ChatGPT<br>
-Công nghệ AI: Google Gemini
-</div>
+  <div class="side-top">
+    <div class="brand"><span class="brand-mark">✧</span> ShadowGPT</div>
+    <button class="icon-btn" id="closeMenu" aria-label="Đóng menu">☰</button>
+  </div>
+  <button class="side-btn" id="newChat"><span>＋</span> Cuộc trò chuyện mới</button>
+  <button class="side-btn" id="searchToggle"><span>⌕</span> Tìm cuộc trò chuyện</button>
+  <input id="search" placeholder="Tìm trong lịch sử..." style="display:none;width:100%;padding:9px;border-radius:9px;background:#242424;border:1px solid #444;color:white;outline:0">
+  <div class="side-label">Gần đây</div>
+  <div id="history"></div>
+  <div class="side-bottom">ShadowGPT · Dự án của Tín Trọng<br>Hỗ trợ lập trình: ChatGPT (OpenAI)<br>Công nghệ AI: Google Gemini</div>
 </aside>
 
-<div class="overlay" id="overlay"></div>
-
 <section class="main">
-<header class="top">
-<div class="topgroup">
-<button class="btn" id="menu">☰</button>
-<b>ShadowGPT</b>
-<span class="badge">BLACK EDITION</span>
-</div>
-<button class="btn" id="clear">＋ Mới</button>
-</header>
+  <header class="topbar">
+    <button class="icon-btn mobile-only" id="openMenu" aria-label="Mở menu">☰</button>
+    <div class="top-title">ShadowGPT</div>
+    <span class="model-pill">AI Assistant</span>
+    <div class="top-spacer"></div>
+    <button class="icon-btn" id="topNew" title="Cuộc trò chuyện mới">＋</button>
+  </header>
 
-<main class="chat" id="chat">
-<section class="welcome" id="welcome">
-<div class="logo">✧</div>
-<h1>Bạn muốn làm gì hôm nay?</h1>
-<div class="muted">Trợ lý AI của Tín Trọng</div>
-<div class="cards">
-<button class="idea" data-prompt="Giải thích bài học này thật dễ hiểu">📚 Học tập<br><small class="muted">Giải thích kiến thức</small></button>
-<button class="idea" data-prompt="Giúp tôi viết một câu chuyện sáng tạo">✍️ Sáng tạo<br><small class="muted">Viết và lên ý tưởng</small></button>
-<button class="idea" data-prompt="Viết một trang web HTML, CSS, JavaScript hoàn chỉnh">💻 Lập trình<br><small class="muted">Viết và sửa code</small></button>
-<button class="idea" data-prompt="Dịch đoạn văn sau sang tiếng Anh và giải thích từ khó">🌐 Dịch thuật<br><small class="muted">Nhiều ngôn ngữ</small></button>
-</div>
-</section>
-<div class="messages" id="messages"></div>
-</main>
+  <main class="chat-scroll" id="chatScroll">
+    <section class="welcome" id="welcome">
+      <div class="welcome-logo">✧</div>
+      <h1>Bạn đang nghĩ gì?</h1>
+      <p>Hỏi bất cứ điều gì, cùng ShadowGPT tìm câu trả lời.</p>
+      <div class="suggestions">
+        <button class="suggestion" data-prompt="Giải thích một bài học thật dễ hiểu"><strong>📚 Học tập</strong><span>Giải thích bài học từng bước</span></button>
+        <button class="suggestion" data-prompt="Giúp tôi viết một đoạn văn hay"><strong>✍️ Viết lách</strong><span>Viết, sửa và phát triển ý tưởng</span></button>
+        <button class="suggestion" data-prompt="Viết cho tôi một trang web HTML đẹp và hoàn chỉnh"><strong>💻 Lập trình</strong><span>Tạo và sửa mã nguồn</span></button>
+        <button class="suggestion" data-prompt="Gợi ý một ý tưởng thú vị để làm hôm nay"><strong>💡 Ý tưởng</strong><span>Khám phá điều mới mẻ</span></button>
+      </div>
+    </section>
+    <div class="messages" id="messages"></div>
+  </main>
 
-<footer class="composerarea">
-<div class="composer">
-<div id="preview"></div>
-<textarea id="input" rows="1" placeholder="Nhắn tin cho ShadowGPT..."></textarea>
-<div class="tools">
-<button class="btn" id="attach">＋ Tệp</button>
-<button class="btn" id="voice">🎙 Giọng nói</button>
-<button class="btn" id="read">🔊 Đọc</button>
-<button class="btn" id="image">🎨 Tạo ảnh</button>
-<button class="send" id="send">Gửi ↑</button>
-</div>
-<div class="hint">Enter để gửi · Shift + Enter xuống dòng</div>
-<input id="files" type="file" accept="image/png,image/jpeg,image/webp,application/pdf,text/plain" hidden multiple>
-</div>
-</footer>
+  <footer class="composer-wrap">
+    <div class="composer-inner">
+      <div class="file-preview" id="preview"></div>
+      <div class="composer">
+        <textarea id="input" rows="1" placeholder="Nhắn tin cho ShadowGPT..."></textarea>
+        <div class="composer-tools">
+          <button class="tool-btn" id="attach">＋ Tệp</button>
+          <button class="tool-btn" id="voice">🎙 Giọng nói</button>
+          <button class="tool-btn" id="read">🔊 Đọc</button>
+          <button class="tool-btn" id="image">🎨 Tạo ảnh</button>
+          <button class="send-btn" id="send" aria-label="Gửi">↑</button>
+        </div>
+      </div>
+      <div class="disclaimer">ShadowGPT có thể mắc lỗi. Hãy kiểm tra thông tin quan trọng.</div>
+      <input id="files" type="file" accept="image/png,image/jpeg,image/webp,application/pdf,text/plain" multiple hidden>
+    </div>
+  </footer>
 </section>
 </div>
 
 <script>
 const $=s=>document.querySelector(s);
-const input=$('#input'),messages=$('#messages'),welcome=$('#welcome'),chat=$('#chat');
+const input=$('#input'),messages=$('#messages'),welcome=$('#welcome'),chatScroll=$('#chatScroll');
 const STORAGE='shadowgpt_history_v1';
 let chats=[],active=null,files=[],lastAnswer='';
-
 try{chats=JSON.parse(localStorage.getItem(STORAGE)||'[]')}catch{}
 
 function toast(t){
-const e=document.createElement('div');
-e.textContent=t;
-e.style.cssText='position:fixed;bottom:105px;left:50%;transform:translateX(-50%);background:#292929;border:1px solid #555;padding:10px 14px;border-radius:12px;z-index:30;max-width:90%;font-size:13px';
-document.body.append(e);
-setTimeout(()=>e.remove(),2800);
+ const el=document.createElement('div');el.textContent=t;
+ el.style.cssText='position:fixed;bottom:115px;left:50%;transform:translateX(-50%);z-index:50;background:#333;border:1px solid #555;padding:10px 15px;border-radius:12px;font-size:13px;max-width:90vw';
+ document.body.append(el);setTimeout(()=>el.remove(),3000);
 }
-
 function current(){return chats.find(c=>c.id===active)}
-
-function save(){
-try{localStorage.setItem(STORAGE,JSON.stringify(chats))}
-catch{toast('Bộ nhớ lịch sử đầy. Hãy xuất hoặc xóa bớt cuộc trò chuyện.')}
-renderHistory();
-}
-
+function save(){try{localStorage.setItem(STORAGE,JSON.stringify(chats))}catch{toast('Không thể lưu thêm lịch sử.')}renderHistory()}
 function ensure(title){
-if(!current()){
-const c={id:Date.now().toString(36),title:title||'Cuộc trò chuyện mới',items:[]};
-chats.unshift(c);
-active=c.id;
+ if(!current()){const c={id:Date.now().toString(36),title:(title||'Cuộc trò chuyện mới').slice(0,42),items:[]};chats.unshift(c);active=c.id}
+ return current();
 }
-return current();
-}
-
-function closeMenu(){
-$('#sidebar').classList.remove('open');
-$('#overlay').classList.remove('show');
-}
-
 function renderHistory(filter=''){
-$('#history').innerHTML='';
-chats.filter(c=>c.title.toLowerCase().includes(filter.toLowerCase())).forEach(c=>{
-const row=document.createElement('div');
-row.className='historyrow';
-const b=document.createElement('button');
-b.className='sideitem';
-b.textContent='▤ '+c.title;
-b.onclick=()=>loadChat(c.id);
-const x=document.createElement('button');
-x.className='btn';
-x.textContent='×';
-x.onclick=()=>{
-if(confirm('Xóa cuộc trò chuyện này?')){
-chats=chats.filter(z=>z.id!==c.id);
-if(active===c.id)newChat();
-save();
+ $('#history').innerHTML='';
+ chats.filter(c=>c.title.toLowerCase().includes(filter.toLowerCase())).forEach(c=>{
+  const row=document.createElement('div');row.className='history-row';
+  const b=document.createElement('button');b.className='history-open';b.textContent=c.title;b.onclick=()=>loadChat(c.id);
+  const del=document.createElement('button');del.className='history-del';del.textContent='×';del.title='Xóa';
+  del.onclick=()=>{if(confirm('Xóa cuộc trò chuyện này?')){chats=chats.filter(x=>x.id!==c.id);if(active===c.id)newChat();save()}};
+  row.append(b,del);$('#history').append(row);
+ });
 }
-};
-row.append(b,x);
-$('#history').append(row);
-});
-}
-
 function addMsg(text,who,extra={}){
-const row=document.createElement('div');
-row.className='msg';
-const av=document.createElement('div');
-av.className='avatar';
-av.textContent=who==='user'?'U':'✧';
-const body=document.createElement('div');
-body.className='body';
-
-if(text){
-const p=document.createElement('div');
-p.textContent=text;
-body.append(p);
+ const row=document.createElement('div');row.className='message '+who;
+ const av=document.createElement('div');av.className='avatar';av.textContent=who==='user'?'Bạn':'✧';
+ const content=document.createElement('div');content.className='content';
+ if(text){const p=document.createElement('div');p.textContent=text;content.append(p)}
+ if(extra.image){const im=document.createElement('img');im.src=extra.image;content.append(im);const a=document.createElement('a');a.href=extra.image;a.download='ShadowGPT-image.png';a.textContent='↓ Lưu ảnh';a.style.cssText='display:inline-block;margin-top:8px;color:#ddd';content.append(a)}
+ if(who==='user')row.append(content,av);else row.append(av,content);
+ messages.append(row);chatScroll.scrollTop=chatScroll.scrollHeight;return content;
 }
-
-if(extra.image){
-const im=document.createElement('img');
-im.src=extra.image;
-body.append(im);
-const a=document.createElement('a');
-a.className='download';
-a.href=extra.image;
-a.download='ShadowGPT-image.png';
-a.textContent='↓ Lưu ảnh';
-body.append(a);
-}
-
-row.append(av,body);
-messages.append(row);
-chat.scrollTop=chat.scrollHeight;
-return body;
-}
-
-function newChat(){
-active=null;
-messages.innerHTML='';
-welcome.style.display='block';
-input.value='';
-files=[];
-$('#preview').style.display='none';
-closeMenu();
-renderHistory();
-}
-
-function loadChat(id){
-active=id;
-messages.innerHTML='';
-const c=current();
-welcome.style.display=c.items.length?'none':'block';
-c.items.forEach(m=>addMsg(m.text,m.who,{image:m.image}));
-closeMenu();
-renderHistory();
-}
-
-async function toBase64(f){
-return new Promise((ok,no)=>{
-const r=new FileReader();
-r.onload=()=>ok(String(r.result).split(',')[1]);
-r.onerror=no;
-r.readAsDataURL(f);
-});
-}
-
+function closeMenu(){$('#sidebar').classList.add('closed')}
+function openMenu(){$('#sidebar').classList.remove('closed')}
+function newChat(){active=null;messages.innerHTML='';welcome.style.display='block';input.value='';files=[];$('#preview').style.display='none';closeMenu();renderHistory()}
+function loadChat(id){active=id;messages.innerHTML='';const c=current();welcome.style.display=c.items.length?'none':'block';c.items.forEach(m=>addMsg(m.text,m.who,{image:m.image}));closeMenu();renderHistory()}
+async function toBase64(f){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(f)})}
 async function prepareFiles(){
-const out=[];
-for(const f of files){
-if(f.size>8*1024*1024)throw Error('Mỗi tệp tối đa 8 MB.');
-if(!/^(image\/(png|jpeg|webp)|application\/pdf|text\/plain)$/.test(f.type))
-throw Error('Chỉ nhận ảnh PNG/JPG/WEBP, PDF và TXT.');
-out.push({name:f.name,mimeType:f.type,data:await toBase64(f)});
+ const out=[];for(const f of files){if(f.size>8*1024*1024)throw Error('Mỗi tệp tối đa 8 MB.');if(!/^(image\/(png|jpeg|webp)|application\/pdf|text\/plain)$/.test(f.type))throw Error('Chỉ hỗ trợ ảnh PNG/JPG/WEBP, PDF và TXT.');out.push({name:f.name,mimeType:f.type,data:await toBase64(f)})}return out;
 }
-return out;
-}
-
 async function postApi(endpoint,payload){
-const r=await fetch(endpoint,{
-method:'POST',
-headers:{'Content-Type':'application/json'},
-body:JSON.stringify(payload)
-});
-const d=await r.json().catch(()=>({}));
-if(!r.ok)throw Error(d.error||'Máy chủ AI đang bận.');
-return d;
+ const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+ const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'Máy chủ AI đang bận.');return d;
 }
-
 async function submit(makeImage=false){
-const text=input.value.trim();
-if(!text&&!files.length)return;
-if(makeImage&&!text){
-toast('Nhập mô tả ảnh trước nhé.');
-return;
+ const text=input.value.trim();if(!text&&!files.length)return;
+ if(makeImage&&!text){toast('Hãy nhập mô tả ảnh trước.');return}
+ let attachments;try{attachments=await prepareFiles()}catch(e){toast(e.message);return}
+ const c=ensure(text||'Tệp đính kèm');welcome.style.display='none';
+ const visible=text||'Hãy đọc và phân tích tệp tôi gửi.';
+ addMsg(visible,'user');c.items.push({who:'user',text:visible});
+ input.value='';input.style.height='auto';files=[];$('#preview').style.display='none';save();
+ const waiting=addMsg(makeImage?'Đang tạo ảnh...':'Đang suy nghĩ...','assistant');waiting.style.opacity='.7';
+ $('#send').disabled=true;
+ try{
+  if(makeImage){
+   const ref=attachments.find(f=>f.mimeType.startsWith('image/'));
+   const d=await postApi('/api/image',{prompt:text,image:ref?{data:ref.data,mimeType:ref.mimeType}:null});
+   const src='data:'+(d.mimeType||'image/png')+';base64,'+d.image;
+   waiting.textContent=d.note||'Đã tạo ảnh.';const im=document.createElement('img');im.src=src;waiting.append(im);
+   const a=document.createElement('a');a.href=src;a.download='ShadowGPT-image.png';a.textContent='↓ Lưu ảnh';a.style.cssText='display:inline-block;margin-top:8px;color:#ddd';waiting.append(a);
+   c.items.push({who:'assistant',text:'Đã tạo ảnh: '+text,image:src});
+  }else{
+   const history=c.items.slice(-18).map((m,i)=>({role:m.who==='assistant'?'assistant':'user',text:m.text,files:i===c.items.length-1?attachments:[]}));
+   const d=await postApi('/api/chat',{messages:history});lastAnswer=d.reply;waiting.textContent=d.reply;waiting.style.opacity='1';
+   const actions=document.createElement('div');actions.className='msg-actions';
+   const copy=document.createElement('button');copy.className='small-btn';copy.textContent='Sao chép';copy.onclick=()=>navigator.clipboard?.writeText(d.reply).then(()=>toast('Đã sao chép')).catch(()=>toast('Không sao chép được'));
+   const read=document.createElement('button');read.className='small-btn';read.textContent='Đọc câu trả lời';read.onclick=()=>speak(d.reply);
+   actions.append(copy,read);waiting.append(actions);c.items.push({who:'assistant',text:d.reply});
+  }
+ }catch(e){waiting.textContent='Không thể kết nối AI: '+e.message;waiting.style.opacity='1';toast(e.message)}
+ finally{$('#send').disabled=false;save();chatScroll.scrollTop=chatScroll.scrollHeight}
 }
-
-let attachments;
-try{attachments=await prepareFiles()}
-catch(e){toast(e.message);return;}
-
-const c=ensure(text.slice(0,38)||'Tệp đính kèm');
-welcome.style.display='none';
-const visible=text||'Hãy đọc và phân tích tệp tôi gửi.';
-addMsg(visible,'user');
-c.items.push({who:'user',text:visible});
-
-input.value='';
-input.style.height='auto';
-files=[];
-$('#preview').style.display='none';
-
-save();
-
-const waiting=addMsg(makeImage?'Đang tạo ảnh...':'Đang suy nghĩ...','assistant');
-waiting.style.color='#aaa';
-
-try{
-if(makeImage){
-const ref=attachments.find(f=>f.mimeType.startsWith('image/'));
-const d=await postApi('/api/image',{
-prompt:text,
-image:ref?{data:ref.data,mimeType:ref.mimeType}:null
-});
-const src='data:'+(d.mimeType||'image/png')+';base64,'+d.image;
-waiting.textContent=d.note||'Đã tạo ảnh.';
-const im=document.createElement('img');
-im.src=src;
-waiting.append(im);
-const a=document.createElement('a');
-a.className='download';
-a.href=src;
-a.download='ShadowGPT-image.png';
-a.textContent='↓ Lưu ảnh';
-waiting.append(a);
-c.items.push({who:'assistant',text:'Đã tạo ảnh: '+text,image:src});
-}else{
-const history=c.items.slice(-18).map((m,i)=>({
-role:m.who==='assistant'?'assistant':'user',
-text:m.text,
-files:i===c.items.length-1?attachments:[]
-}));
-const d=await postApi('/api/chat',{messages:history});
-lastAnswer=d.reply;
-waiting.textContent=d.reply;
-
-const actions=document.createElement('div');
-actions.className='actions';
-
-const copy=document.createElement('button');
-copy.className='btn';
-copy.textContent='▢ Sao chép';
-copy.onclick=()=>navigator.clipboard?.writeText(d.reply)
-.then(()=>toast('Đã sao chép'))
-.catch(()=>toast('Không sao chép được'));
-
-const read=document.createElement('button');
-read.className='btn';
-read.textContent='🔊 Đọc';
-read.onclick=()=>speak(d.reply);
-
-actions.append(copy,read);
-waiting.append(actions);
-c.items.push({who:'assistant',text:d.reply});
-}
-}catch(e){
-waiting.textContent='Lỗi: '+e.message;
-toast(e.message);
-}
-
-save();
-chat.scrollTop=chat.scrollHeight;
-}
-
-function speak(t){
-if(!('speechSynthesis'in window)){
-toast('Trình duyệt chưa hỗ trợ đọc văn bản.');
-return;
-}
-speechSynthesis.cancel();
-const u=new SpeechSynthesisUtterance(t);
-u.lang='vi-VN';
-speechSynthesis.speak(u);
-}
-
-$('#send').onclick=()=>submit(false);
-$('#image').onclick=()=>submit(true);
-
-input.addEventListener('keydown',e=>{
-if(e.key==='Enter'&&!e.shiftKey){
-e.preventDefault();
-submit(false);
-}
-});
-
-input.addEventListener('input',()=>{
-input.style.height='auto';
-input.style.height=Math.min(input.scrollHeight,140)+'px';
-});
-
+function speak(t){if(!('speechSynthesis'in window)){toast('Trình duyệt chưa hỗ trợ đọc văn bản.');return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='vi-VN';speechSynthesis.speak(u)}
+$('#send').onclick=()=>submit(false);$('#image').onclick=()=>submit(true);
+input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();submit(false)}});
+input.addEventListener('input',()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,160)+'px'});
 $('#attach').onclick=()=>$('#files').click();
-
-$('#files').onchange=e=>{
-files=[...files,...e.target.files];
-$('#preview').textContent='📎 '+files.map(f=>f.name).join(', ');
-$('#preview').style.display='block';
-};
-
-$('#voice').onclick=()=>{
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-if(!SR){
-toast('Trình duyệt này chưa hỗ trợ nhập giọng nói.');
-return;
-}
-const rec=new SR();
-rec.lang='vi-VN';
-rec.onresult=e=>{
-input.value+=(input.value?' ':'')+e.results[0][0].transcript;
-};
-rec.onerror=()=>toast('Không nhận được giọng nói.');
-rec.start();
-toast('Đang nghe...');
-};
-
+$('#files').onchange=e=>{files=[...files,...e.target.files];$('#preview').textContent='📎 '+files.map(f=>f.name).join(' · ');$('#preview').style.display='block'};
+$('#voice').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){toast('Trình duyệt chưa hỗ trợ nhập giọng nói.');return}const rec=new SR();rec.lang='vi-VN';rec.onresult=e=>{input.value+=(input.value?' ':'')+e.results[0][0].transcript};rec.onerror=()=>toast('Không nhận được giọng nói.');rec.start();toast('Đang nghe...')};
 $('#read').onclick=()=>lastAnswer?speak(lastAnswer):toast('Chưa có câu trả lời để đọc.');
-$('#new').onclick=newChat;
-$('#clear').onclick=newChat;
-
-$('#menu').onclick=()=>{
-$('#sidebar').classList.toggle('open');
-$('#overlay').classList.toggle('show');
-};
-
-$('#overlay').onclick=closeMenu;
+$('#newChat').onclick=newChat;$('#topNew').onclick=newChat;$('#openMenu').onclick=openMenu;$('#closeMenu').onclick=closeMenu;
+$('#searchToggle').onclick=()=>{const s=$('#search');s.style.display=s.style.display==='none'?'block':'none';if(s.style.display==='block')s.focus()};
 $('#search').oninput=e=>renderHistory(e.target.value);
-
-$('#help').onclick=()=>{
-addMsg('ShadowGPT có thể trò chuyện, lập trình, sửa code, phân tích ảnh/PDF/TXT, tạo ảnh, nhập giọng nói và đọc câu trả lời. Tính năng phụ thuộc model và hạn mức API. Đăng nhập Google chưa được tích hợp trong bản này.','assistant');
-closeMenu();
-};
-
-$('#export').onclick=()=>{
-const c=current();
-if(!c)return toast('Chưa có cuộc trò chuyện.');
-const txt=c.items.map(m=>(m.who==='user'?'Bạn':'ShadowGPT')+': '+m.text).join('\n\n');
-const a=document.createElement('a');
-a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'}));
-a.download='ShadowGPT-chat.txt';
-a.click();
-URL.revokeObjectURL(a.href);
-closeMenu();
-};
-
-document.querySelectorAll('[data-prompt]').forEach(b=>{
-b.onclick=()=>{
-input.value=b.dataset.prompt;
-submit(false);
-};
-});
-
-fetch('/api/status')
-.then(r=>r.json())
-.then(d=>{
-if(!d.ready)toast('Máy chủ chưa có GEMINI_API_KEY trong Render Environment.');
-})
-.catch(()=>toast('Hãy mở website qua địa chỉ Render.'));
-
+document.querySelectorAll('[data-prompt]').forEach(b=>b.onclick=()=>{input.value=b.dataset.prompt;submit(false)});
+fetch('/api/status').then(r=>r.json()).then(d=>{if(!d.ready)toast('Máy chủ chưa cấu hình GEMINI_API_KEY.')}).catch(()=>toast('Hãy mở ShadowGPT bằng địa chỉ Render.'));
 renderHistory();
 </script>
 </body>
-</html>
+        </html>
