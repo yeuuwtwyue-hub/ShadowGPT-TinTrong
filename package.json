@@ -1,8 +1,8 @@
 {
   "name": "shadowgpt",
-  "version": "2.0.0",
+  "version": "4.0.0",
   "private": true,
-  "description": "ShadowGPT AI chat app",
+  "description": "ShadowGPT - trợ lý AI của Tín Trọng",
   "scripts": {
     "start": "node server.js"
   },
