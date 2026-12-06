@@ -1,0 +1,33 @@
+SHADOWGPT — BẢN NÂNG CẤP
+Người phát hành: Tín Trọng
+
+CÓ GÌ TRONG BẢN NÀY
+- Chat AI bằng Gemini (cần API key ở máy chủ).
+- Gửi ảnh để AI phân tích.
+- Gửi PDF hoặc TXT để AI đọc.
+- Tạo ảnh bằng mô hình Gemini Image (nếu tài khoản/model có quyền truy cập).
+- Nhập giọng nói bằng trình duyệt.
+- Đọc câu trả lời bằng giọng nói.
+- Lưu lịch sử chat trên trình duyệt, tìm kiếm, đổi tên, xóa và xuất chat.
+- Giao diện tối ưu cho màn hình điện thoại.
+
+CÀI ĐẶT BẮT BUỘC
+1. Cần máy chủ chạy Node.js 18 trở lên. Không mở public/index.html trực tiếp bằng trình quản lý tệp.
+2. Trên máy chủ, đặt biến môi trường GEMINI_API_KEY bằng API key lấy từ Google AI Studio.
+3. Không dán API key vào HTML, tin nhắn, ảnh chụp màn hình hoặc gửi cho người khác.
+4. Chạy lệnh: npm start
+5. Mở địa chỉ web mà máy chủ cung cấp.
+
+BIẾN MÔI TRƯỜNG
+- GEMINI_API_KEY: bắt buộc, giữ bí mật.
+- GEMINI_MODEL: tùy chọn, mặc định gemini-3.5-flash.
+- GEMINI_IMAGE_MODEL: tùy chọn, mặc định gemini-3.1-flash-image.
+- PORT: tùy chọn, do nền tảng hosting cấp.
+
+LƯU Ý
+- Đây là ứng dụng độc lập dùng mô hình Gemini, không phải ChatGPT chính thức và không thể sao chép toàn bộ mô hình, công cụ hoặc chất lượng của ChatGPT.
+- Tính năng và giới hạn miễn phí phụ thuộc Google, model khả dụng, khu vực và hạn mức tài khoản; không bảo đảm luôn miễn phí.
+- Tạo ảnh có thể không khả dụng với mọi API key/model. Nếu bị báo model không hỗ trợ hoặc quota, cần kiểm tra quyền truy cập và hạn mức; đừng bật thanh toán nếu bạn không muốn phát sinh phí.
+- Gửi tệp: tối đa 8 MB mỗi tệp trong giao diện này; hỗ trợ ảnh, PDF, TXT.
+- Lịch sử lưu trên trình duyệt của thiết bị hiện tại; xóa dữ liệu trình duyệt có thể làm mất lịch sử.
+- Không đưa dữ liệu cá nhân hoặc tài liệu riêng tư nhạy cảm vào ứng dụng thử nghiệm.
