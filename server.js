@@ -1,6 +1,5 @@
-// ShadowGPT — backend Gemini
-// API key chỉ được lưu ở biến môi trường của máy chủ.
-
+// ShadowGPT - Backend Node.js (Node 18+)
+// API key chỉ đặt trong Render > Environment: GEMINI_API_KEY
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
@@ -9,105 +8,149 @@ const PORT = process.env.PORT || 3000;
 const API_KEY = process.env.GEMINI_API_KEY;
 const CHAT_MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash";
 const IMAGE_MODEL = process.env.GEMINI_IMAGE_MODEL || "gemini-3.1-flash-image";
-
-// ĐÃ SỬA: index.html nằm ngay thư mục gốc
 const ROOT = __dirname;
-
 const MAX_BODY = 18 * 1024 * 1024;
 
-function send(res, status, data, headers = {}) {
+function send(res, status, body, type = "application/json; charset=utf-8") {
   res.writeHead(status, {
-    "Content-Type": "application/json; charset=utf-8",
-    ...headers
+    "Content-Type": type,
+    "Cache-Control": "no-store",
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type"
   });
-  res.end(JSON.stringify(data));
+  res.end(type.startsWith("application/json") ? JSON.stringify(body) : body);
 }
 
-async function readBody(req) {
+async function readJson(req) {
   let raw = "";
-
   for await (const chunk of req) {
     raw += chunk;
+    if (Buffer.byteLength(raw, "utf8") > MAX_BODY)
+      throw new Error("Dữ liệu quá lớn. Hãy chọn tệp nhỏ hơn.");
+  }
+  try {
+    return JSON.parse(raw || "{}");
+  } catch {
+    throw new Error("Dữ liệu gửi lên không hợp lệ.");
+  }
+}
 
-    if (raw.length > MAX_BODY) {
-      throw new Error("Tệp quá lớn. Hãy gửi ảnh/PDF nhỏ hơn.");
-    }
+async function geminiGenerate(model, payload) {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+
+  const response = await fetch(url, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-goog-api-key": API_KEY
+    },
+    body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(120000)
+  });
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    const message = data?.error?.message || `Gemini API lỗi HTTP ${response.status}`;
+    const err = new Error(message);
+    err.status = response.status;
+    throw err;
   }
 
-  return JSON.parse(raw || "{}");
+  return data;
 }
 
-function apiError(data, fallback) {
-  return data?.error?.message || data?.message || fallback;
-}
+const systemPrompt = `Bạn là ShadowGPT, trợ lý AI tiếng Việt thân thiện, trung thực và hữu ích.
+
+Thông tin danh tính:
+- ShadowGPT là dự án do Tín Trọng tạo và phát hành.
+- ChatGPT (OpenAI) đã hỗ trợ Tín Trọng trong quá trình lên ý tưởng và lập trình dự án.
+- Công nghệ AI đang xử lý câu trả lời là Google Gemini.
+- Không nhận mình là sản phẩm chính thức của OpenAI hoặc Google.
+
+Bạn là trợ lý đa năng và có năng lực lập trình:
+- Viết, giải thích, kiểm tra và sửa mã HTML, CSS, JavaScript, Python.
+- Tạo website, trò chơi và ứng dụng.
+- Khi được yêu cầu, cung cấp mã đầy đủ, có thể chạy.
+- Phân tích và sửa lỗi code.
+- Hỗ trợ học tập, viết nội dung và dịch thuật.
+- Phân tích hình ảnh và tài liệu được đính kèm.
+- Trả lời bằng tiếng Việt dễ hiểu.
+- Không bịa việc đã truy cập thiết bị, tài khoản hoặc tệp.
+`;
 
 const server = http.createServer(async (req, res) => {
-  const headers = {
-    "Access-Control-Allow-Origin": "*",
-    "Access-Control-Allow-Methods": "GET,POST,OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type"
-  };
+  if (req.method === "OPTIONS")
+    return send(res, 204, {});
 
-  if (req.method === "OPTIONS") {
-    res.writeHead(204, headers);
-    return res.end();
-  }
+  const url = new URL(req.url, "http://localhost");
 
-  if (req.method === "GET" && req.url === "/api/status") {
+  if (req.method === "GET" && url.pathname === "/api/status") {
     return send(res, 200, {
-      ready: !!API_KEY,
-      app: "ShadowGPT"
+      app: "ShadowGPT",
+      ready: Boolean(API_KEY),
+      chatModel: CHAT_MODEL,
+      imageModel: IMAGE_MODEL
     });
   }
 
   if (
     req.method === "POST" &&
-    (req.url === "/api/chat" || req.url === "/api/image")
+    (url.pathname === "/api/chat" || url.pathname === "/api/image")
   ) {
     if (!API_KEY) {
-      return send(res, 500, {
-        error: "Máy chủ chưa đặt GEMINI_API_KEY trong phần Secrets."
+      return send(res, 503, {
+        error: "Máy chủ chưa có GEMINI_API_KEY. Hãy kiểm tra Render > Environment."
       });
     }
 
     try {
-      const body = await readBody(req);
+      const body = await readJson(req);
 
-      if (req.url === "/api/chat") {
-        const history = Array.isArray(body.messages)
-          ? body.messages.slice(-16)
+      // CHAT AI
+      if (url.pathname === "/api/chat") {
+        const incoming = Array.isArray(body.messages)
+          ? body.messages.slice(-18)
           : [];
 
-        const contents = history.map(m => {
+        if (!incoming.length)
+          return send(res, 400, { error: "Bạn chưa nhập câu hỏi." });
+
+        const contents = incoming.map(m => {
           const parts = [];
 
-          if (m.text) {
-            parts.push({
-              text: String(m.text).slice(0, 12000)
-            });
+          if (typeof m.text === "string" && m.text.trim()) {
+            parts.push({ text: m.text.slice(0, 16000) });
           }
 
-          for (const f of (
-            Array.isArray(m.files) ? m.files.slice(0, 4) : []
-          )) {
-            if (
-              f &&
-              f.data &&
-              f.mimeType &&
-              /^(image\/(png|jpeg|webp)|application\/pdf)$/.test(f.mimeType)
-            ) {
+          const attachments = Array.isArray(m.files)
+            ? m.files.slice(0, 4)
+            : [];
+
+          for (const f of attachments) {
+            if (!f || typeof f.data !== "string" || typeof f.mimeType !== "string")
+              continue;
+
+            if (/^(image\/(png|jpeg|webp)|application\/pdf)$/.test(f.mimeType)) {
               parts.push({
                 inlineData: {
                   mimeType: f.mimeType,
                   data: f.data
                 }
               });
+            } else if (f.mimeType === "text/plain") {
+              const decoded = Buffer.from(f.data, "base64")
+                .toString("utf8")
+                .slice(0, 14000);
+
+              parts.push({
+                text: `Nội dung tệp ${String(f.name || "").slice(0,100)}:\n${decoded}`
+              });
             }
           }
 
-          if (!parts.length) {
-            parts.push({ text: " " });
-          }
+          if (!parts.length) parts.push({ text: " " });
 
           return {
             role: m.role === "assistant" ? "model" : "user",
@@ -115,180 +158,136 @@ const server = http.createServer(async (req, res) => {
           };
         });
 
-        if (!contents.length) {
-          return send(res, 400, {
-            error: "Chưa có nội dung để gửi."
-          });
-        }
-
-        const response = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(CHAT_MODEL)}:generateContent`,
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "x-goog-api-key": API_KEY
-            },
-            body: JSON.stringify({
-              systemInstruction: {
-                parts: [{
-                  text: "Bạn là ShadowGPT, trợ lý AI hữu ích, trung thực và thân thiện. Trả lời bằng ngôn ngữ người dùng đang dùng, ưu tiên tiếng Việt rõ ràng, dễ hiểu và phù hợp với lứa tuổi. Khi được gửi ảnh hoặc PDF, hãy phân tích nội dung được cung cấp. Không bịa rằng đã xem tệp nếu không có dữ liệu."
-                }]
-              },
-              contents,
-              generationConfig: {
-                temperature: 0.7,
-                maxOutputTokens: 4096
-              }
-            })
+        const data = await geminiGenerate(CHAT_MODEL, {
+          systemInstruction: {
+            parts: [{ text: systemPrompt }]
+          },
+          contents,
+          generationConfig: {
+            temperature: 0.65,
+            maxOutputTokens: 4096
           }
-        );
+        });
 
-        const data = await response.json();
+        const reply = (data.candidates?.[0]?.content?.parts || [])
+          .filter(p => p.text)
+          .map(p => p.text)
+          .join("\n")
+          .trim();
 
-        if (!response.ok) {
-          return send(res, response.status, {
-            error: apiError(data, "Gemini không xử lý được yêu cầu.")
+        if (!reply)
+          return send(res, 502, {
+            error: "AI không trả về nội dung. Hãy thử lại."
           });
-        }
-
-        const reply =
-          data.candidates?.[0]?.content?.parts
-            ?.filter(p => p.text)
-            .map(p => p.text)
-            .join("\n") ||
-          "AI chưa tạo được câu trả lời.";
 
         return send(res, 200, { reply });
       }
 
+      // IMAGE GENERATION
       const prompt = String(body.prompt || "").trim();
 
-      if (!prompt) {
+      if (!prompt)
         return send(res, 400, {
           error: "Hãy nhập mô tả ảnh muốn tạo."
         });
-      }
 
-      const input = [{
-        type: "text",
-        text: "Create an image based on this request. Follow the description carefully: " + prompt
+      const parts = [{
+        text: "Tạo một hình ảnh phù hợp, an toàn theo mô tả sau: " + prompt.slice(0, 5000)
       }];
 
-      if (body.image?.data && body.image?.mimeType) {
-        input.push({
-          type: "image",
-          mime_type: body.image.mimeType,
-          data: body.image.data
-        });
-      }
-
-      const response = await fetch(
-        "https://generativelanguage.googleapis.com/v1beta/interactions",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "x-goog-api-key": API_KEY
-          },
-          body: JSON.stringify({
-            model: IMAGE_MODEL,
-            input
-          })
-        }
-      );
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        return send(res, response.status, {
-          error: apiError(
-            data,
-            "Mô hình tạo ảnh không xử lý được yêu cầu. Hãy kiểm tra model/quyền truy cập API."
-          )
-        });
-      }
-
-      let image = data.output_image?.data || null;
-      let mimeType = data.output_image?.mime_type || "image/png";
-      let text = data.output_text || "";
-
-      if (!image && Array.isArray(data.steps)) {
-        for (const step of data.steps) {
-          for (const part of (step.content || [])) {
-            if (part.type === "image" && part.data) {
-              image = part.data;
-              mimeType = part.mime_type || mimeType;
-            }
-
-            if (part.type === "text" && part.text) {
-              text += part.text + "\n";
-            }
+      if (
+        body.image?.data &&
+        /^image\/(png|jpeg|webp)$/.test(body.image.mimeType || "")
+      ) {
+        parts.push({
+          inlineData: {
+            mimeType: body.image.mimeType,
+            data: body.image.data
           }
+        });
+      }
+
+      const data = await geminiGenerate(IMAGE_MODEL, {
+        contents: [{
+          role: "user",
+          parts
+        }],
+        generationConfig: {
+          responseModalities: ["TEXT", "IMAGE"]
+        }
+      });
+
+      let image = null;
+      let mimeType = "image/png";
+      let note = "";
+
+      for (const p of data.candidates?.[0]?.content?.parts || []) {
+        if (p.text) note += p.text + "\n";
+
+        if (p.inlineData?.data && !image) {
+          image = p.inlineData.data;
+          mimeType = p.inlineData.mimeType || mimeType;
         }
       }
 
       if (!image) {
-        return send(res, 200, {
-          error: text || "AI không trả về ảnh lần này. Hãy thử mô tả lại."
+        return send(res, 502, {
+          error: note.trim() || "Model chưa trả về ảnh. Hãy kiểm tra quyền model và hạn mức API."
         });
       }
 
       return send(res, 200, {
         image,
         mimeType,
-        text
+        note: note.trim()
       });
 
     } catch (err) {
-      return send(res, 400, {
-        error: err.message || "Có lỗi khi xử lý yêu cầu."
+      console.error("Request error:", err.message);
+
+      return send(res, err.status || 500, {
+        error: err.message || "Có lỗi máy chủ."
       });
     }
   }
 
-  // Phục vụ index.html từ thư mục gốc
+  // HIỂN THỊ WEBSITE
   let requested;
 
   try {
-    requested = req.url === "/"
+    requested = url.pathname === "/"
       ? "/index.html"
-      : decodeURIComponent(req.url.split("?")[0]);
+      : decodeURIComponent(url.pathname);
   } catch {
-    res.writeHead(400);
-    return res.end("Bad Request");
+    return send(res, 400, "Bad Request", "text/plain; charset=utf-8");
   }
 
   const file = path.resolve(ROOT, "." + requested);
 
   if (file !== ROOT && !file.startsWith(ROOT + path.sep)) {
-    res.writeHead(403);
-    return res.end("Forbidden");
+    return send(res, 403, "Forbidden", "text/plain; charset=utf-8");
   }
 
   fs.readFile(file, (err, content) => {
-    if (err) {
-      res.writeHead(404);
-      return res.end("Not found");
-    }
+    if (err)
+      return send(res, 404, "Not found", "text/plain; charset=utf-8");
 
-    const type = file.endsWith(".html")
-      ? "text/html; charset=utf-8"
-      : file.endsWith(".js")
-      ? "text/javascript; charset=utf-8"
-      : file.endsWith(".css")
-      ? "text/css; charset=utf-8"
-      : "application/octet-stream";
+    const ext = path.extname(file).toLowerCase();
 
-    res.writeHead(200, {
-      ...headers,
-      "Content-Type": type
-    });
+    const types = {
+      ".html": "text/html; charset=utf-8",
+      ".js": "text/javascript; charset=utf-8",
+      ".css": "text/css; charset=utf-8",
+      ".json": "application/json; charset=utf-8",
+      ".png": "image/png",
+      ".svg": "image/svg+xml",
+      ".ico": "image/x-icon"
+    };
 
-    res.end(content);
+    send(res, 200, content, types[ext] || "application/octet-stream");
   });
 });
 
 server.listen(PORT, () => {
-  console.log(`ShadowGPT chạy tại http://localhost:${PORT}`);
+  console.log(`ShadowGPT đang chạy tại cổng ${PORT}`);
 });
