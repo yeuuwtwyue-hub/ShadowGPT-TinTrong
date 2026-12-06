@@ -82,71 +82,9 @@ button{color:inherit;cursor:pointer}
 .message.user .content{max-width:85%}
 .model-pill{display:none}
 }
-.auth-screen{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:22px;background:radial-gradient(circle at 20% 10%,#46206c 0,transparent 38%),radial-gradient(circle at 90% 90%,#25134b 0,transparent 35%),#090711}
-.auth-card{width:min(100%,410px);padding:30px 25px;border:1px solid #ffffff22;border-radius:25px;background:#15121feF;box-shadow:0 25px 90px #0009;backdrop-filter:blur(18px)}
-.auth-logo{width:58px;height:58px;margin:0 auto 14px;border-radius:19px;display:grid;place-items:center;background:linear-gradient(135deg,#9b5cff,#452080);font-size:30px;box-shadow:0 8px 30px #8b45ff55}
-.auth-card h1{text-align:center;margin:0;font-size:27px;letter-spacing:-.7px}
-.auth-sub{text-align:center;color:#aaa;font-size:13px;margin:7px 0 24px}
-.auth-card label{display:block;color:#cfc7df;font-size:12px;margin:13px 0 6px}
-.auth-card input{width:100%;padding:13px 14px;border:1px solid #494057;border-radius:12px;background:#0d0b14;color:#fff;outline:none}
-.auth-card input:focus{border-color:#a56cff;box-shadow:0 0 0 3px #9b5cff22}
-.auth-primary{width:100%;margin-top:19px;padding:13px;border:0;border-radius:13px;background:linear-gradient(100deg,#9b5cff,#6331b5);font-weight:750;color:white}
-.auth-switch{width:100%;margin-top:13px;border:0;background:transparent;color:#c9a8ff;padding:9px}
-.auth-note{text-align:center;color:#827b8e;font-size:11px;line-height:1.5;margin:14px 0 0}
-.auth-error{min-height:18px;color:#ff8f9a;text-align:center;font-size:12px;margin-top:9px}
-.profile-btn{width:100%;display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #ffffff18;border-radius:13px;background:#211b2d;color:#fff;text-align:left;margin-bottom:10px}
-.profile-avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#a66bff,#51258d);font-weight:800}
-.profile-meta{min-width:0;flex:1}
-.profile-meta b{display:block;font-size:13px}
-.profile-meta small{color:#aaa;font-size:11px}
-.profile-modal{position:fixed;inset:0;z-index:1200;background:#000b;display:none;align-items:center;justify-content:center;padding:18px}
-.profile-box{width:min(100%,390px);padding:23px;border-radius:22px;border:1px solid #ffffff22;background:#171320;box-shadow:0 20px 70px #000b}
-.profile-box h2{margin:0 0 5px}
-.profile-box p{color:#aaa;font-size:12px;margin:0 0 18px}
-.profile-box label{display:block;font-size:12px;color:#cfc7df;margin:12px 0 6px}
-.profile-box input{width:100%;padding:12px;border-radius:11px;border:1px solid #494057;background:#0d0b14;color:#fff;outline:none}
-.profile-actions{display:flex;gap:9px;margin-top:18px}
-.profile-actions button{flex:1;padding:12px;border:0;border-radius:11px;color:white;background:#6331b5}
-.profile-actions .secondary{background:#302a3b}
 </style>
 </head>
 <body>
-
-<div class="auth-screen" id="authScreen">
- <form class="auth-card" id="authForm">
-  <div class="auth-logo">✧</div>
-  <h1>ShadowGPT</h1>
-  <p class="auth-sub" id="authSubtitle">Tạo tài khoản riêng trên điện thoại của bạn</p>
-  <label for="authUser">Tên tài khoản</label>
-  <input id="authUser" autocomplete="username" minlength="3" maxlength="24" placeholder="Ví dụ: TinTrong" required>
-  <label for="authPass">Mật khẩu</label>
-  <input id="authPass" type="password" autocomplete="new-password" minlength="6" placeholder="Ít nhất 6 ký tự" required>
-  <label id="confirmLabel" for="authConfirm">Nhập lại mật khẩu</label>
-  <input id="authConfirm" type="password" autocomplete="new-password" minlength="6" placeholder="Nhập lại mật khẩu" required>
-  <button class="auth-primary" id="authSubmit" type="submit">TẠO TÀI KHOẢN</button>
-  <button class="auth-switch" id="authSwitch" type="button">Đã có tài khoản? Đăng nhập</button>
-  <div class="auth-error" id="authError"></div>
-  <p class="auth-note">Tài khoản được lưu trên trình duyệt của điện thoại này. Xóa dữ liệu trình duyệt có thể làm mất tài khoản.</p>
- </form>
-</div>
-
-<div class="profile-modal" id="profileModal">
- <div class="profile-box">
-  <h2>Hồ sơ của tôi</h2>
-  <p>Thông tin tài khoản ShadowGPT trên thiết bị này</p>
-  <label>Tên hiển thị</label>
-  <input id="profileName" maxlength="30" placeholder="Tên bạn muốn hiển thị">
-  <label>Ảnh đại diện (ký tự hoặc emoji)</label>
-  <input id="profileAvatar" maxlength="3" placeholder="Ví dụ: 🌙">
-  <label>Tên tài khoản</label>
-  <input id="profileUsername" disabled>
-  <div class="profile-actions">
-   <button class="secondary" id="profileClose" type="button">Đóng</button>
-   <button id="profileSave" type="button">Lưu hồ sơ</button>
-  </div>
- </div>
-</div>
-
 <div class="app">
 <aside class="sidebar" id="sidebar">
   <div class="side-top">
@@ -158,19 +96,8 @@ button{color:inherit;cursor:pointer}
   <input id="search" placeholder="Tìm trong lịch sử..." style="display:none;width:100%;padding:9px;border-radius:9px;background:#242424;border:1px solid #444;color:white;outline:0">
   <div class="side-label">Gần đây</div>
   <div id="history"></div>
-  <div class="side-bottom">
-   <button class="profile-btn" id="profileOpen">
-    <span class="profile-avatar" id="sideAvatar">?</span>
-    <span class="profile-meta"><b id="sideName">Tài khoản</b><small>Xem hồ sơ cá nhân</small></span>
-    <span>›</span>
-   </button>
-   <button id="logoutBtn" class="small-btn" style="margin-bottom:10px">Đăng xuất</button>
-   <br>ShadowGPT · Dự án của Tín Trọng<br>
-   Hỗ trợ lập trình: ChatGPT (OpenAI)<br>
-   Công nghệ AI: Google Gemini
-  </div>
+  <div class="side-bottom">ShadowGPT · Dự án của Tín Trọng<br>Hỗ trợ lập trình: ChatGPT (OpenAI)<br>Công nghệ AI: Google Gemini</div>
 </aside>
-
 <section class="main">
   <header class="topbar">
     <button class="icon-btn mobile-only" id="openMenu" aria-label="Mở menu">☰</button>
@@ -179,12 +106,11 @@ button{color:inherit;cursor:pointer}
     <div class="top-spacer"></div>
     <button class="icon-btn" id="topNew" title="Cuộc trò chuyện mới">＋</button>
   </header>
-
   <main class="chat-scroll" id="chatScroll">
     <section class="welcome" id="welcome">
       <div class="welcome-logo">✧</div>
       <h1>Bạn đang nghĩ gì?</h1>
-      <p>Hỏi bất cứ điều gì, cùng ShadowGPT tìm câu trả lời.</p>
+      <p>Tôi là ShadowGPT, dự án do Tín Trọng tạo ra, với sự hỗ trợ lập trình từ ChatGPT (OpenAI), sử dụng công nghệ Google Gemini.</p>
       <div class="suggestions">
         <button class="suggestion" data-prompt="Giải thích một bài học thật dễ hiểu"><strong>📚 Học tập</strong><span>Giải thích bài học từng bước</span></button>
         <button class="suggestion" data-prompt="Giúp tôi viết một đoạn văn hay"><strong>✍️ Viết lách</strong><span>Viết, sửa và phát triển ý tưởng</span></button>
@@ -194,7 +120,6 @@ button{color:inherit;cursor:pointer}
     </section>
     <div class="messages" id="messages"></div>
   </main>
-
   <footer class="composer-wrap">
     <div class="composer-inner">
       <div class="file-preview" id="preview"></div>
@@ -214,212 +139,97 @@ button{color:inherit;cursor:pointer}
   </footer>
 </section>
 </div>
-
 <script>
 const $=s=>document.querySelector(s);
 const input=$('#input'),messages=$('#messages'),welcome=$('#welcome'),chatScroll=$('#chatScroll');
-let STORAGE='shadowgpt_history_v1';
-let chats=[],active=null,files=[],lastAnswer='',authMode='register',currentAccount='';
-const ACCOUNT_KEY='shadowgpt_accounts_v1',LOGIN_KEY='shadowgpt_logged_user_v1';
-
-try{
- const savedUser=localStorage.getItem(LOGIN_KEY);
- if(savedUser){
-  currentAccount=savedUser;
-  STORAGE='shadowgpt_history_'+savedUser;
-  chats=JSON.parse(localStorage.getItem(STORAGE)||'[]');
-  $('#authScreen').style.display='none';
- }
-}catch{}
-
+const STORAGE='shadowgpt_history_v1';
+let chats=[],active=null,files=[],lastAnswer='';
+try{chats=JSON.parse(localStorage.getItem(STORAGE)||'[]')}catch{}
 function toast(t){
- const el=document.createElement('div');
- el.textContent=t;
+ const el=document.createElement('div');el.textContent=t;
  el.style.cssText='position:fixed;bottom:115px;left:50%;transform:translateX(-50%);z-index:50;background:#333;border:1px solid #555;padding:10px 15px;border-radius:12px;font-size:13px;max-width:90vw';
- document.body.append(el);
- setTimeout(()=>el.remove(),3000);
+ document.body.append(el);setTimeout(()=>el.remove(),3000);
 }
-
 function current(){return chats.find(c=>c.id===active)}
-
-function save(){
- try{localStorage.setItem(STORAGE,JSON.stringify(chats))}
- catch{toast('Không thể lưu thêm lịch sử.')}
- renderHistory();
-}
-
+function save(){try{localStorage.setItem(STORAGE,JSON.stringify(chats))}catch{toast('Không thể lưu thêm lịch sử.')}renderHistory()}
 function ensure(title){
- if(!current()){
-  const c={id:Date.now().toString(36),title:(title||'Cuộc trò chuyện mới').slice(0,42),items:[]};
-  chats.unshift(c);
-  active=c.id;
- }
+ if(!current()){const c={id:Date.now().toString(36),title:(title||'Cuộc trò chuyện mới').slice(0,42),items:[]};chats.unshift(c);active=c.id}
  return current();
 }
-
 function renderHistory(filter=''){
  $('#history').innerHTML='';
  chats.filter(c=>c.title.toLowerCase().includes(filter.toLowerCase())).forEach(c=>{
-  const row=document.createElement('div');
-  row.className='history-row';
-  const b=document.createElement('button');
-  b.className='history-open';
-  b.textContent=c.title;
-  b.onclick=()=>loadChat(c.id);
-  const del=document.createElement('button');
-  del.className='history-del';
-  del.textContent='×';
-  del.title='Xóa';
-  del.onclick=()=>{
-   if(confirm('Xóa cuộc trò chuyện này?')){
-    chats=chats.filter(x=>x.id!==c.id);
-    if(active===c.id)newChat();
-    save();
-   }
-  };
-  row.append(b,del);
-  $('#history').append(row);
+  const row=document.createElement('div');row.className='history-row';
+  const b=document.createElement('button');b.className='history-open';b.textContent=c.title;b.onclick=()=>loadChat(c.id);
+  const del=document.createElement('button');del.className='history-del';del.textContent='×';del.title='Xóa';
+  del.onclick=()=>{if(confirm('Xóa cuộc trò chuyện này?')){chats=chats.filter(x=>x.id!==c.id);if(active===c.id)newChat();save()}};
+  row.append(b,del);$('#history').append(row);
  });
 }
-
 function addMsg(text,who,extra={}){
- const row=document.createElement('div');
- row.className='message '+who;
- const av=document.createElement('div');
- av.className='avatar';
- av.textContent=who==='user'?'Bạn':'✧';
- const content=document.createElement('div');
- content.className='content';
- if(text){
-  const p=document.createElement('div');
-  p.textContent=text;
-  content.append(p);
- }
- if(extra.image){
-  const im=document.createElement('img');
-  im.src=extra.image;
-  content.append(im);
-  const a=document.createElement('a');
-  a.href=extra.image;
-  a.download='ShadowGPT-image.png';
-  a.textContent='↓ Lưu ảnh';
-  a.style.cssText='display:inline-block;margin-top:8px;color:#ddd';
-  content.append(a);
- }
- if(who==='user')row.append(content,av);
- else row.append(av,content);
- messages.append(row);
- chatScroll.scrollTop=chatScroll.scrollHeight;
- return content;
+ const row=document.createElement('div');row.className='message '+who;
+ const av=document.createElement('div');av.className='avatar';av.textContent=who==='user'?'Bạn':'✧';
+ const content=document.createElement('div');content.className='content';
+ if(text){const p=document.createElement('div');p.textContent=text;content.append(p)}
+ if(extra.image){const im=document.createElement('img');im.src=extra.image;content.append(im);const a=document.createElement('a');a.href=extra.image;a.download='ShadowGPT-image.png';a.textContent='↓ Lưu ảnh';a.style.cssText='display:inline-block;margin-top:8px;color:#ddd';content.append(a)}
+ if(who==='user')row.append(content,av);else row.append(av,content);
+ messages.append(row);chatScroll.scrollTop=chatScroll.scrollHeight;return content;
 }
-
 function closeMenu(){$('#sidebar').classList.add('closed')}
 function openMenu(){$('#sidebar').classList.remove('closed')}
-
-function newChat(){
- active=null;
- messages.innerHTML='';
- welcome.style.display='block';
- input.value='';
- files=[];
- $('#preview').style.display='none';
- closeMenu();
- renderHistory();
-}
-
-function loadChat(id){
- active=id;
- messages.innerHTML='';
- const c=current();
- welcome.style.display=c.items.length?'none':'block';
- c.items.forEach(m=>addMsg(m.text,m.who,{image:m.image}));
- closeMenu();
- renderHistory();
-}
-
-async function toBase64(f){
- return new Promise((ok,no)=>{
-  const r=new FileReader();
-  r.onload=()=>ok(String(r.result).split(',')[1]);
-  r.onerror=no;
-  r.readAsDataURL(f);
- });
-}
-
+function newChat(){active=null;messages.innerHTML='';welcome.style.display='block';input.value='';files=[];$('#preview').style.display='none';closeMenu();renderHistory()}
+function loadChat(id){active=id;messages.innerHTML='';const c=current();welcome.style.display=c.items.length?'none':'block';c.items.forEach(m=>addMsg(m.text,m.who,{image:m.image}));closeMenu();renderHistory()}
+async function toBase64(f){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(f)})}
 async function prepareFiles(){
- const out=[];
- for(const f of files){
-  if(f.size>8*1024*1024)throw Error('Mỗi tệp tối đa 8 MB.');
-  if(!/^(image\/(png|jpeg|webp)|application\/pdf|text\/plain)$/.test(f.type))
-   throw Error('Chỉ hỗ trợ ảnh PNG/JPG/WEBP, PDF và TXT.');
-  out.push({name:f.name,mimeType:f.type,data:await toBase64(f)});
- }
- return out;
+ const out=[];for(const f of files){if(f.size>8*1024*1024)throw Error('Mỗi tệp tối đa 8 MB.');if(!/^(image\/(png|jpeg|webp)|application\/pdf|text\/plain)$/.test(f.type))throw Error('Chỉ hỗ trợ ảnh PNG/JPG/WEBP, PDF và TXT.');out.push({name:f.name,mimeType:f.type,data:await toBase64(f)})}return out;
 }
-
 async function postApi(endpoint,payload){
- const r=await fetch(endpoint,{
-  method:'POST',
-  headers:{'Content-Type':'application/json'},
-  body:JSON.stringify(payload)
- });
- const d=await r.json().catch(()=>({}));
- if(!r.ok)throw Error(d.error||'Máy chủ AI đang bận.');
- return d;
+ const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+ const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'Máy chủ AI đang bận.');return d;
 }
-
 async function submit(makeImage=false){
- const text=input.value.trim();
- if(!text&&!files.length)return;
- if(makeImage&&!text){
-  toast('Hãy nhập mô tả ảnh trước.');
-  return;
- }
-
- let attachments;
- try{attachments=await prepareFiles()}
- catch(e){toast(e.message);return}
-
- const c=ensure(text||'Tệp đính kèm');
- welcome.style.display='none';
+ const text=input.value.trim();if(!text&&!files.length)return;
+ if(makeImage&&!text){toast('Hãy nhập mô tả ảnh trước.');return}
+ let attachments;try{attachments=await prepareFiles()}catch(e){toast(e.message);return}
+ const c=ensure(text||'Tệp đính kèm');welcome.style.display='none';
  const visible=text||'Hãy đọc và phân tích tệp tôi gửi.';
- addMsg(visible,'user');
- c.items.push({who:'user',text:visible});
- input.value='';
- input.style.height='auto';
- files=[];
- $('#preview').style.display='none';
- save();
-
- const waiting=addMsg(makeImage?'Đang tạo ảnh...':'Đang suy nghĩ...','assistant');
- waiting.style.opacity='.7';
+ addMsg(visible,'user');c.items.push({who:'user',text:visible});
+ input.value='';input.style.height='auto';files=[];$('#preview').style.display='none';save();
+ const waiting=addMsg(makeImage?'Đang tạo ảnh...':'Đang suy nghĩ...','assistant');waiting.style.opacity='.7';
  $('#send').disabled=true;
-
  try{
   if(makeImage){
    const ref=attachments.find(f=>f.mimeType.startsWith('image/'));
-   const d=await postApi('/api/image',{
-    prompt:text,
-    image:ref?{data:ref.data,mimeType:ref.mimeType}:null
-   });
+   const d=await postApi('/api/image',{prompt:text,image:ref?{data:ref.data,mimeType:ref.mimeType}:null});
    const src='data:'+(d.mimeType||'image/png')+';base64,'+d.image;
-   waiting.textContent=d.note||'Đã tạo ảnh.';
-   const im=document.createElement('img');
-   im.src=src;
-   waiting.append(im);
-   const a=document.createElement('a');
-   a.href=src;
-   a.download='ShadowGPT-image.png';
-   a.textContent='↓ Lưu ảnh';
-   a.style.cssText='display:inline-block;margin-top:8px;color:#ddd';
-   waiting.append(a);
+   waiting.textContent=d.note||'Đã tạo ảnh.';const im=document.createElement('img');im.src=src;waiting.append(im);
+   const a=document.createElement('a');a.href=src;a.download='ShadowGPT-image.png';a.textContent='↓ Lưu ảnh';a.style.cssText='display:inline-block;margin-top:8px;color:#ddd';waiting.append(a);
    c.items.push({who:'assistant',text:'Đã tạo ảnh: '+text,image:src});
   }else{
-   const history=c.items.slice(-18).map((m,i)=>({
-    role:m.who==='assistant'?'assistant':'user',
-    text:m.text,
-    files:i===c.items.length-1?attachments:[]
-   }));
-   const d=await postApi('/api/chat',{messages:history});
-   lastAnswer=d.reply;
-   waiting.textContent
+   const history=c.items.slice(-18).map((m,i)=>({role:m.who==='assistant'?'assistant':'user',text:m.text,files:i===c.items.length-1?attachments:[]}));
+   const d=await postApi('/api/chat',{messages:history});lastAnswer=d.reply;waiting.textContent=d.reply;waiting.style.opacity='1';
+   const actions=document.createElement('div');actions.className='msg-actions';
+   const copy=document.createElement('button');copy.className='small-btn';copy.textContent='Sao chép';copy.onclick=()=>navigator.clipboard?.writeText(d.reply).then(()=>toast('Đã sao chép')).catch(()=>toast('Không sao chép được'));
+   const read=document.createElement('button');read.className='small-btn';read.textContent='Đọc câu trả lời';read.onclick=()=>speak(d.reply);
+   actions.append(copy,read);waiting.append(actions);c.items.push({who:'assistant',text:d.reply});
+  }
+ }catch(e){waiting.textContent='Không thể kết nối AI: '+e.message;waiting.style.opacity='1';toast(e.message)}
+ finally{$('#send').disabled=false;save();chatScroll.scrollTop=chatScroll.scrollHeight}
+}
+function speak(t){if(!('speechSynthesis'in window)){toast('Trình duyệt chưa hỗ trợ đọc văn bản.');return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='vi-VN';speechSynthesis.speak(u)}
+$('#send').onclick=()=>submit(false);$('#image').onclick=()=>submit(true);
+input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();submit(false)}});
+input.addEventListener('input',()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,160)+'px'});
+$('#attach').onclick=()=>$('#files').click();
+$('#files').onchange=e=>{files=[...files,...e.target.files];$('#preview').textContent='📎 '+files.map(f=>f.name).join(' · ');$('#preview').style.display='block'};
+$('#voice').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){toast('Trình duyệt chưa hỗ trợ nhập giọng nói.');return}const rec=new SR();rec.lang='vi-VN';rec.onresult=e=>{input.value+=(input.value?' ':'')+e.results[0][0].transcript};rec.onerror=()=>toast('Không nhận được giọng nói.');rec.start();toast('Đang nghe...')};
+$('#read').onclick=()=>lastAnswer?speak(lastAnswer):toast('Chưa có câu trả lời để đọc.');
+$('#newChat').onclick=newChat;$('#topNew').onclick=newChat;$('#openMenu').onclick=openMenu;$('#closeMenu').onclick=closeMenu;
+$('#searchToggle').onclick=()=>{const s=$('#search');s.style.display=s.style.display==='none'?'block':'none';if(s.style.display==='block')s.focus()};
+$('#search').oninput=e=>renderHistory(e.target.value);
+document.querySelectorAll('[data-prompt]').forEach(b=>b.onclick=()=>{input.value=b.dataset.prompt;submit(false)});
+fetch('/api/status').then(r=>r.json()).then(d=>{if(!d.ready)toast('Máy chủ chưa cấu hình GEMINI_API_KEY.')}).catch(()=>toast('Hãy mở ShadowGPT bằng địa chỉ Render.'));
+renderHistory();
+</script>
+</body>
+</html>
