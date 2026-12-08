@@ -1,7 +1,7 @@
 const express=require("express"),path=require("path"),fs=require("fs");
 const app=express(),PORT=process.env.PORT||3000,KEY=process.env.GEMINI_API_KEY;
 const CHAT_MODEL=process.env.GEMINI_MODEL||"gemini-3.5-flash-lite";
-const IMAGE_MODEL=process.env.GEMINI_IMAGE_MODEL||"gemini-2.0-flash-preview-image-generation";
+const IMAGE_MODEL=process.env.GEMINI_IMAGE_MODEL||"gemini-3.1-flash-image";
 app.use(express.json({limit:"25mb"}));app.use(express.static(__dirname));
 async function gemini(model,body){if(!KEY)throw Error("Render chưa cấu hình GEMINI_API_KEY.");let r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":KEY},body:JSON.stringify(body)});let d=await r.json();if(!r.ok)throw Error(d.error?.message||"Gemini API lỗi "+r.status);return d}
 app.get("/api/status",(_,res)=>res.json({ok:true,apiConfigured:!!KEY,chatModel:CHAT_MODEL,imageModel:IMAGE_MODEL}));
